@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LeadSignal | Email Finder</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-main">
+          <div class="brand">
+            <div class="brand-mark">LS</div>
+            <div>
+              <div class="brand-name">LeadSignal</div>
+              <div class="brand-subtitle">Intel workspace</div>
+            </div>
+          </div>
+          <nav class="primary-nav" aria-label="Product sections">
+            <a class="active" href="#">Finder</a>
+            <a href="#" aria-disabled="true">Verifier</a>
+            <a href="#" aria-disabled="true">Domain Intel</a>
+            <a href="#" aria-disabled="true">Bulk</a>
+          </nav>
+        </div>
+        <div class="topbar-actions">
+          <label class="theme-switch" title="Toggle dark theme">
+            <input id="themeToggle" type="checkbox" />
+            <span class="theme-switch-track" aria-hidden="true"></span>
+            <span class="theme-switch-label">Dark</span>
+          </label>
+          <a class="button button-secondary" href="/api/export.csv">Export CSV</a>
+          <button class="button button-ghost" id="clearButton" type="button">Clear</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="summary-band" aria-label="Summary">
+          <div class="metric">
+            <span class="metric-label">Processed</span>
+            <strong id="metricTotal">0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Likely</span>
+            <strong id="metricLikely">0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Risky</span>
+            <strong id="metricRisky">0</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Invalid</span>
+            <strong id="metricInvalid">0</strong>
+          </div>
+          <div class="metric metric-wide">
+            <span class="metric-label">Avg confidence</span>
+            <strong><span id="metricConfidence">0</span>%</strong>
+          </div>
+          <div class="summary-action" aria-label="Export verified leads">
+            <a href="/api/export.csv">Export CSV</a>
+            <span>Reviewed lead list</span>
+          </div>
+        </section>
+
+        <section class="workspace-grid">
+          <section class="input-panel" aria-label="Lead input">
+            <div class="panel-heading">
+              <div>
+                <h1>Email finder</h1>
+                <p>Paste YC-style leads, CSV rows, or rough notes.</p>
+              </div>
+              <span class="run-state" id="runState">Ready</span>
+            </div>
+
+            <textarea
+              id="leadInput"
+              spellcheck="false"
+              placeholder="Jane Doe, Head of Talent at Acme AI, https://acme.ai/jobs&#10;John Smith, Founder, Example Robotics, example.com"
+            ></textarea>
+
+            <div class="input-row">
+              <input id="sourceUrl" type="url" placeholder="Source URL or note" />
+              <label class="toggle">
+                <input id="smtpCheck" type="checkbox" />
+                <span>SMTP probe</span>
+              </label>
+            </div>
+
+            <div class="button-row">
+              <button class="button button-primary" id="analyzeButton" type="button">Analyze leads</button>
+              <button class="button button-secondary" id="sampleButton" type="button">Load sample</button>
+            </div>
+          </section>
+
+          <aside class="detail-panel" aria-label="Lead detail">
+            <div class="panel-heading">
+              <div class="detail-title-group">
+                <h2>Selected lead</h2>
+                <p id="detailSubhead">Choose a row to inspect candidates.</p>
+                <div class="lead-nav" aria-label="Lead navigation">
+                  <button class="icon-button" id="previousLeadButton" type="button" aria-label="Previous lead">&larr;</button>
+                  <span id="leadPosition">0 / 0</span>
+                  <button class="icon-button" id="nextLeadButton" type="button" aria-label="Next lead">&rarr;</button>
+                </div>
+              </div>
+              <button class="button button-ghost compact" id="copyEmailButton" type="button">Copy email</button>
+            </div>
+
+            <div class="email-hero">
+              <span class="email-label">Best candidate</span>
+              <strong id="bestEmail">No lead selected</strong>
+              <div class="confidence-rail">
+                <span id="confidenceBar"></span>
+              </div>
+              <div class="email-meta">
+                <span id="bestStatus">waiting</span>
+                <span id="bestConfidence">0%</span>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div>
+                <span class="detail-label">Person</span>
+                <strong id="detailPerson">-</strong>
+              </div>
+              <div>
+                <span class="detail-label">Company</span>
+                <strong id="detailCompany">-</strong>
+              </div>
+              <div>
+                <span class="detail-label">Domain</span>
+                <strong id="detailDomain">-</strong>
+              </div>
+              <div>
+                <span class="detail-label">DNS</span>
+                <strong id="detailDns">-</strong>
+              </div>
+            </div>
+
+            <div class="candidate-heading">
+              <span>Generated candidates</span>
+              <small id="candidateCount">0 options</small>
+            </div>
+            <div class="candidate-list" id="candidateList"></div>
+          </aside>
+        </section>
+
+        <section class="table-section">
+          <div class="table-toolbar">
+            <div>
+              <h2>Lead results</h2>
+              <p id="tableSubhead">Newest leads appear first.</p>
+            </div>
+            <div class="table-controls">
+              <input id="searchInput" type="search" placeholder="Search leads" />
+              <select id="statusFilter" aria-label="Status filter">
+                <option value="">All statuses</option>
+                <option value="verified">Verified</option>
+                <option value="likely">Likely</option>
+                <option value="risky">Risky</option>
+                <option value="unknown">Unknown</option>
+                <option value="invalid">Invalid</option>
+              </select>
+              <select id="pageSizeSelect" aria-label="Leads per page">
+                <option value="10">10 per page</option>
+                <option value="25">25 per page</option>
+                <option value="50">50 per page</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Person</th>
+                  <th>Company</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Confidence</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="leadRows">
+                <tr>
+                  <td colspan="6" class="empty-cell">No leads processed yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" aria-label="Lead result pagination">
+            <span id="paginationSummary">Showing 0 leads</span>
+            <div class="pagination-actions">
+              <button class="button button-ghost compact" id="previousPageButton" type="button">Previous</button>
+              <span id="pageIndicator">Page 1 of 1</span>
+              <button class="button button-ghost compact" id="nextPageButton" type="button">Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/assets/app.js"></script>
+  </body>
+</html>
