@@ -5,8 +5,8 @@ const state = {
   filter: "",
   query: "",
   page: 1,
-  pageSize: Number(localStorage.getItem("leadSignalPageSize") || 10),
-  theme: localStorage.getItem("leadSignalTheme") || "light",
+  pageSize: Number(localStorage.getItem("signalReachPageSize") || 10),
+  theme: localStorage.getItem("signalReachTheme") || "light",
 };
 
 const els = {
@@ -361,7 +361,7 @@ function applyTheme(theme) {
   state.theme = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = state.theme;
   els.themeToggle.checked = state.theme === "dark";
-  localStorage.setItem("leadSignalTheme", state.theme);
+  localStorage.setItem("signalReachTheme", state.theme);
 }
 
 async function copyText(value, label = "Copied") {
@@ -414,7 +414,7 @@ els.nextPageButton.addEventListener("click", () => {
 els.pageSizeSelect.value = String(state.pageSize);
 els.pageSizeSelect.addEventListener("change", (event) => {
   state.pageSize = Number(event.target.value);
-  localStorage.setItem("leadSignalPageSize", String(state.pageSize));
+  localStorage.setItem("signalReachPageSize", String(state.pageSize));
   state.page = 1;
   renderRows();
 });

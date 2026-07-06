@@ -275,7 +275,7 @@ def smtp_verify(email: str, mx_hosts: list[str], timeout: int = 8) -> str:
     for host in mx_hosts[:2]:
         try:
             with smtplib.SMTP(host, 25, timeout=timeout) as smtp:
-                smtp.helo("outreach-copilot.local")
+                smtp.helo("signalreach.local")
                 smtp.mail(sender)
                 code, _message = smtp.rcpt(email)
                 if 200 <= code < 300:

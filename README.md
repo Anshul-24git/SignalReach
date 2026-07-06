@@ -1,4 +1,4 @@
-# Outreach Copilot
+# SignalReach
 
 A local full-stack email finder and verification workbench for early-stage outbound research.
 
@@ -11,6 +11,10 @@ The first version focuses on:
 - Saving leads locally in SQLite and exporting CSV for later outreach.
 
 It does not send email yet. Future phases can add context gathering, message drafting, campaign sending, suppression handling, and mailbox analytics.
+
+## Privacy and local data
+
+SignalReach stores analyzed leads in a local SQLite database under `data/` when the app runs. That database is ignored by git and should not be committed. Generated browser screenshots, Playwright logs, Python caches, and local runtime artifacts are also ignored.
 
 ## Run
 
@@ -41,4 +45,3 @@ Many mail servers block or tarp it SMTP probing, so SMTP results should be treat
 ```bash
 python3 -m unittest discover -s tests
 ```
-

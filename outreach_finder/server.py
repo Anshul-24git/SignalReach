@@ -25,7 +25,7 @@ class OutreachHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/api/health":
-            self._json({"ok": True, "service": "outreach-copilot"})
+            self._json({"ok": True, "service": "signalreach"})
             return
         if parsed.path == "/api/summary":
             self._json(STORE.summary())
@@ -133,16 +133,15 @@ def _parse_id(path: str) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the Outreach Copilot local app.")
+    parser = argparse.ArgumentParser(description="Run the SignalReach local app.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8030)
     args = parser.parse_args()
 
     httpd = ThreadingHTTPServer((args.host, args.port), OutreachHandler)
-    print(f"Outreach Copilot running at http://{args.host}:{args.port}")
+    print(f"SignalReach running at http://{args.host}:{args.port}")
     httpd.serve_forever()
 
 
 if __name__ == "__main__":
     main()
-
